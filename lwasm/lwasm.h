@@ -230,7 +230,8 @@ typedef enum
 	W_ENDSTRUCT_WITHOUT			= 1001,
 	W_NOT_SUPPORTED				= 1002,
 	W_USER_SPECIFIED			= 1003,
-	W_OPERAND_SIZE				= 1004
+	W_OPERAND_SIZE				= 1004,
+	W_MACRO_ARG_UNUSED			= 1005
 } lwasm_errorcode_t;
 
 #define NOWARN_NONE             0
