@@ -1382,12 +1382,21 @@ lw_expr_t lwasm_parse_cond(asmstate_t *as, char **p)
 	}
 
 	/* we need to simplify the expression here */
-	debug_message(as, 250, "Doing interim reductions");
-	lwasm_interim_reduce(as);
-	debug_message(as, 250, "COND EXPR: %s", lw_expr_print(e));
 	debug_message(as, 250, "Reducing expression");
 	lwasm_reduce_expr(as, e);
 	debug_message(as, 250, "COND EXPR: %s", lw_expr_print(e));
+	
+	/* only a condition that is not yet constant needs the lines parsed
+	   so far resolved; a sweep of them all for every IF made a source
+	   full of constant conditions quadratic in its length */
+	if (!lw_expr_istype(e, lw_expr_type_int))
+	{
+		debug_message(as, 250, "Doing interim reductions");
+		lwasm_interim_reduce(as);
+		debug_message(as, 250, "Reducing expression");
+		lwasm_reduce_expr(as, e);
+		debug_message(as, 250, "COND EXPR: %s", lw_expr_print(e));
+	}
 /*	lwasm_reduce_expr(as, e);
 	debug_message(as, 250, "COND EXPR: %s", lw_expr_print(e));
 	lwasm_reduce_expr(as, e);
