@@ -308,6 +308,7 @@ const char* lwasm_lookup_error(lwasm_errorcode_t error_code)
 		case E_NESTED_PHASE:            return "Nested PHASE not supported";
 		case E_MISSING_PHASE:            return "DEPHASE without PHASE";
 		case E_SECTION_TOO_LARGE:        return "Section exceeds 64K";
+		case E_SECTION_ADDRESS:          return "Address within section does not reduce to a constant offset";
 
 		case W_ENDSTRUCT_WITHOUT:		return "ENDSTRUCT without STRUCT";
 		case W_DUPLICATE_SECTION:		return "Section flags can only be specified the first time; ignoring duplicate definition";
@@ -1123,6 +1124,7 @@ int lwasm_emitexpr(line_t *l, lw_expr_t expr, int size)
 			lw_expr_destroy(te);
 			lwasm_reduce_expr(l -> as, re -> offset);
 			re -> size = size;
+			re -> line = l;
 			if (ad.ms == 1)
 				re -> expr = lw_expr_copy(expr);
 			else
@@ -1161,6 +1163,7 @@ int lwasm_emitexpr(line_t *l, lw_expr_t expr, int size)
 				lwasm_reduce_expr(l -> as, re -> offset);
 				re -> expr = te2;
 				re -> size = 2;
+				re -> line = l;
 
 				te = lw_expr_build(lw_expr_type_int, 0xFFFF);
 				te2 = lw_expr_build(lw_expr_type_oper, lw_expr_oper_bwand, expr, te);
@@ -1175,6 +1178,7 @@ int lwasm_emitexpr(line_t *l, lw_expr_t expr, int size)
 				lwasm_reduce_expr(l -> as, re -> offset);
 				re -> expr = te2;
 				re -> size = 2;
+				re -> line = l;
 			}
 			else
 			{
@@ -1187,6 +1191,7 @@ int lwasm_emitexpr(line_t *l, lw_expr_t expr, int size)
 				lw_expr_destroy(te);
 				lwasm_reduce_expr(l -> as, re -> offset);
 				re -> size = size;
+				re -> line = l;
 				re -> expr = lw_expr_copy(expr);
 			}
 			for (v = 0; v < size; v++)
@@ -1548,17 +1553,60 @@ void lwasm_reduce_line_exprs(line_t *cl)
 }
 
 /*
+The number of bytes a line contributes to its section in the object file:
+the emitted bytes when there are any, otherwise the reserved length of an
+RMB or a forward ORG, which is zero filled.
+*/
+int lwasm_section_bytes(line_t *l)
+{
+	if (l -> outputl > 0)
+		return l -> outputl;
+	if (l -> outputl == 0 || l -> outputl == -1)
+		return l -> len;
+	return 0;
+}
+
+/*
+The offset of a line within its section, with the section base collapsed
+to zero the way the object writer, the listing, and the relocation offsets
+see it. Returns -1 when the address does not reduce to a non-negative
+constant, which happens when an ORG inside a section names an imported
+symbol or a different section.
+*/
+int lwasm_section_offset(asmstate_t *as, line_t *l, int *off)
+{
+	lw_expr_t te;
+
+	te = lw_expr_copy(l -> addr);
+	as -> exportcheck = 1;
+	as -> csect = l -> csect;
+	lwasm_reduce_expr(as, te);
+	as -> exportcheck = 0;
+	if (!lw_expr_istype(te, lw_expr_type_int) || lw_expr_intval(te) < 0)
+	{
+		lw_expr_destroy(te);
+		return -1;
+	}
+	*off = lw_expr_intval(te);
+	lw_expr_destroy(te);
+	return 0;
+}
+
+/*
 The object format holds section offsets and sizes in 16 bits. A section
 that grows past 64K used to wrap silently, producing an object whose
 symbols point into the wrong bytes. The size is counted the way the
-object writer will emit it, and the error goes on the last line of the
-section.
+object writer emits it: each line lands at its own offset within the
+section, so a backward ORG overwrites rather than appends, and the size
+is the high-water mark. The error goes on the last line of the section.
+A line whose offset cannot be determined is an error on that line.
 */
 void lwasm_check_section_sizes(asmstate_t *as)
 {
 	sectiontab_t *s;
 	line_t *l, *last;
 	long size;
+	int off, len;
 
 	for (s = as -> sections; s; s = s -> next)
 	{
@@ -1568,10 +1616,17 @@ void lwasm_check_section_sizes(asmstate_t *as)
 		{
 			if (l -> csect != s)
 				continue;
-			if (l -> outputl > 0)
-				size += l -> outputl;
-			else if (l -> outputl == 0 || l -> outputl == -1)
-				size += l -> len;
+			len = lwasm_section_bytes(l);
+			if (len > 0)
+			{
+				if (lwasm_section_offset(as, l, &off) < 0)
+				{
+					lwasm_register_error(as, l, E_SECTION_ADDRESS);
+					continue;
+				}
+				if ((long)off + len > size)
+					size = (long)off + len;
+			}
 			if (l -> len > 0 || !last)
 				last = l;
 		}

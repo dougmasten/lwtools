@@ -135,6 +135,7 @@ struct reloctab_s
 	lw_expr_t offset;					// offset of relocation
 	int size;							// size of relocation
 	lw_expr_t expr;						// relocation expression
+	struct line_s *line;				// the line whose bytes it patches
 	reloctab_t *next;
 };
 
@@ -224,6 +225,7 @@ typedef enum
 	E_NESTED_PHASE              = 62,
 	E_MISSING_PHASE             = 63,
 	E_SECTION_TOO_LARGE         = 64,
+	E_SECTION_ADDRESS           = 65,
 
 	/* warnings must be 1000 or greater */
 
@@ -329,6 +331,7 @@ struct line_s
 	int noexpand_end;					// end of a no-expand block
 	int hideline;						// set if we're going to hide this line on output	
 	int hidecond;                       // set if we're going to hide this line due to condition hiding
+	int placed;                         // set once the object writer has placed this line's bytes
 };
 
 enum
@@ -484,6 +487,8 @@ void lwasm_error_testmode(line_t *cl, const char* msg, int fatal);
 void lwasm_register_error(asmstate_t *as, line_t *cl, lwasm_errorcode_t err);
 void lwasm_register_error2(asmstate_t *as, line_t *cl, lwasm_errorcode_t err, const char* fmt, ...);
 void lwasm_check_section_sizes(asmstate_t *as);
+int lwasm_section_offset(asmstate_t *as, line_t *l, int *off);
+int lwasm_section_bytes(line_t *l);
 
 int lwasm_next_context(asmstate_t *as);
 void lwasm_emit(line_t *cl, int byte);
