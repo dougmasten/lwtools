@@ -48,6 +48,19 @@ back equ *
  endsection
 EOS
 
+	# an RMB under a negative ORG defines symbols at negative offsets from
+	# a pointer; it must assemble, keep the symbol value, and add no bytes
+	# to its section (code2 at 0200 must stay empty)
+	'negrmb' => [ <<'EOS', 'fff0' ],
+ section code
+ fdb A
+ endsection
+ section code2
+ org -$10
+A rmb 2
+ endsection
+EOS
+
 	# a relocation whose bytes are overwritten by a later line is dropped,
 	# while the relocation of the overwriting line survives; the second
 	# section is placed at 0200 by the link script

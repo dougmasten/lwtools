@@ -1571,7 +1571,8 @@ The offset of a line within its section, with the section base collapsed
 to zero the way the object writer, the listing, and the relocation offsets
 see it. Returns -1 when the address does not reduce to a non-negative
 constant, which happens when an ORG inside a section names an imported
-symbol or a different section.
+symbol or a different section, or moves to a negative offset so that an
+RMB can define symbols as negative offsets from a pointer.
 */
 int lwasm_section_offset(asmstate_t *as, line_t *l, int *off)
 {
@@ -1621,7 +1622,11 @@ void lwasm_check_section_sizes(asmstate_t *as)
 			{
 				if (lwasm_section_offset(as, l, &off) < 0)
 				{
-					lwasm_register_error(as, l, E_SECTION_ADDRESS);
+					// only a line that emits bytes needs a position; an RMB
+					// under a negative ORG merely defines symbols at negative
+					// offsets from a pointer and contributes nothing
+					if (l -> outputl > 0)
+						lwasm_register_error(as, l, E_SECTION_ADDRESS);
 					continue;
 				}
 				if ((long)off + len > size)
