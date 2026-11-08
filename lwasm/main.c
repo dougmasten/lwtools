@@ -424,6 +424,16 @@ int main(int argc, char **argv)
 		}
 	}
 
+	if (asmstate.output_format == OUTPUT_OBJ && (asmstate.flags & FLAG_DEPEND) == 0)
+	{
+		lwasm_check_section_sizes(&asmstate);
+		if (asmstate.errorcount > 0)
+		{
+			lwasm_show_errors(&asmstate);
+			exit(1);
+		}
+	}
+
 	if (asmstate.flags & FLAG_DEPEND)
 	{
 		// output dependencies (other than "includebin")

@@ -307,6 +307,7 @@ const char* lwasm_lookup_error(lwasm_errorcode_t error_code)
 		case E_INCLUDEBIN_ILL_LENGTH:	return "Length value out of range";
 		case E_NESTED_PHASE:            return "Nested PHASE not supported";
 		case E_MISSING_PHASE:            return "DEPHASE without PHASE";
+		case E_SECTION_TOO_LARGE:        return "Section exceeds 64K";
 
 		case W_ENDSTRUCT_WITHOUT:		return "ENDSTRUCT without STRUCT";
 		case W_DUPLICATE_SECTION:		return "Section flags can only be specified the first time; ignoring duplicate definition";
@@ -1544,4 +1545,38 @@ void lwasm_reduce_line_exprs(line_t *cl)
 	debug_message(as, 100, "Reduce expressions: daddr = %s", lw_expr_print(cl -> daddr));
 	if (cl -> phase)
 		debug_message(as, 100, "Reduce expressions: phase = %s", lw_expr_print(cl -> phase));
+}
+
+/*
+The object format holds section offsets and sizes in 16 bits. A section
+that grows past 64K used to wrap silently, producing an object whose
+symbols point into the wrong bytes. The size is counted the way the
+object writer will emit it, and the error goes on the last line of the
+section.
+*/
+void lwasm_check_section_sizes(asmstate_t *as)
+{
+	sectiontab_t *s;
+	line_t *l, *last;
+	long size;
+
+	for (s = as -> sections; s; s = s -> next)
+	{
+		size = 0;
+		last = NULL;
+		for (l = as -> line_head; l; l = l -> next)
+		{
+			if (l -> csect != s)
+				continue;
+			if (l -> outputl > 0)
+				size += l -> outputl;
+			else if (l -> outputl == 0 || l -> outputl == -1)
+				size += l -> len;
+			if (l -> len > 0 || !last)
+				last = l;
+		}
+		if (size <= 0x10000 || !last)
+			continue;
+		lwasm_register_error2(as, last, E_SECTION_TOO_LARGE, "(%s is %ld bytes)", s -> name, size);
+	}
 }

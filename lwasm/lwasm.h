@@ -223,6 +223,7 @@ typedef enum
 	E_INCLUDEBIN_ILL_LENGTH     = 61,
 	E_NESTED_PHASE              = 62,
 	E_MISSING_PHASE             = 63,
+	E_SECTION_TOO_LARGE         = 64,
 
 	/* warnings must be 1000 or greater */
 
@@ -482,6 +483,7 @@ void lwasm_error_testmode(line_t *cl, const char* msg, int fatal);
 
 void lwasm_register_error(asmstate_t *as, line_t *cl, lwasm_errorcode_t err);
 void lwasm_register_error2(asmstate_t *as, line_t *cl, lwasm_errorcode_t err, const char* fmt, ...);
+void lwasm_check_section_sizes(asmstate_t *as);
 
 int lwasm_next_context(asmstate_t *as);
 void lwasm_emit(line_t *cl, int byte);
