@@ -35,9 +35,9 @@ as many integer types as possible.
 #define LW_BITVECTOR(nflags) struct { LW_BITVECTOR_BASETYPE bvd[LW_BITVECTOR_NPARTS(nflags)]; }
 #define LW_BITVECTOR_INITIALIZER(nflags) (LW_BITVECTOR(nflags)){ 0 }
 
-#define LW_BITVECTOR_ISSET(bv, flag) ((bv).bvd[(flag) / LW_BITVECTOR_BITSPER] & (1 << ((flag) % LW_BITVECTOR_BITSPER)))
-#define LW_BITVECTOR_SET(bv, flag) do {(bv).bvd[(flag) / LW_BITVECTOR_BITSPER] |= (1 << ((flag) % LW_BITVECTOR_BITSPER));} while (0)
-#define LW_BITVECTOR_CLEAR(bv, flag) do {(bv).bvd[(flag) / LW_BITVECTOR_BITSPER] &= ~(1 << ((flag) % LW_BITVECTOR_BITSPER));} while (0)
+#define LW_BITVECTOR_ISSET(bv, flag) ((bv).bvd[(flag) / LW_BITVECTOR_BITSPER] & ((LW_BITVECTOR_BASETYPE)1 << ((flag) % LW_BITVECTOR_BITSPER)))
+#define LW_BITVECTOR_SET(bv, flag) do {(bv).bvd[(flag) / LW_BITVECTOR_BITSPER] |= ((LW_BITVECTOR_BASETYPE)1 << ((flag) % LW_BITVECTOR_BITSPER));} while (0)
+#define LW_BITVECTOR_CLEAR(bv, flag) do {(bv).bvd[(flag) / LW_BITVECTOR_BITSPER] &= ~((LW_BITVECTOR_BASETYPE)1 << ((flag) % LW_BITVECTOR_BITSPER));} while (0)
 #define LW_BITVECTOR_ASSIGN(dest, src, nparts) do { int ___bvs = LW_BITVECTOR_NPARTS(nparts); for (int ___i = 0; ___i < ___bvs; ___i++) { (dest).bvd[___i] = (src).bvd[___i]; }} while (0)
 
 #ifdef ___lw_bitvector_c_seen___
