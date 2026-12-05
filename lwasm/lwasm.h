@@ -120,6 +120,7 @@ enum lwasm_pragmas_e
 	PRAGMA_NOEXPANDCOND,        // hide conditionals and skipped output in listings
 	PRAGMA_NOLISTCODE,          // hide line in listing even if it generates code
 	PRAGMA_ASM09,               // enable Motorola ASM09 compatibility (IFC/IFNC, EXIT/EXITM, paren-grouped macro args)
+	PRAGMA_6309EMU,             // set assumption to 6309 in 6809 emulation mode; affects cycle counts mostly
 	PRAGMA__NUM
 };
 

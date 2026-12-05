@@ -23,6 +23,8 @@ this program. If not, see <http://www.gnu.org/licenses/>.
 
 #include "lwasm.h"
 
+#define CYC6809(l) (CURPRAGMA(l, PRAGMA_6809) || (!CURPRAGMA(l, PRAGMA_6809) && CURPRAGMA(l, PRAGMA_6309EMU)))
+
 typedef struct
 {
 	int opc;
@@ -625,7 +627,7 @@ int lwasm_cycle_calc_ind(line_t *cl)
 		return 1;
 
 	// These need special handling because the *register* bits determine the specific operation (and, thus, cycle counts)
-	if (!CURPRAGMA(cl, PRAGMA_6809))
+	if (!CYC6809(cl))
 	{
 		switch (pb)
 		{
@@ -647,9 +649,9 @@ int lwasm_cycle_calc_ind(line_t *cl)
 	}
 
 	if (pb & 0x10) /* indirect */
-		return CURPRAGMA(cl, PRAGMA_6809) ? indtab[pb & 0xf].cycles_6809_indirect : indtab[pb & 0xf].cycles_6309_indirect;
+		return CYC6809(cl) ? indtab[pb & 0xf].cycles_6809_indirect : indtab[pb & 0xf].cycles_6309_indirect;
 	else
-		return CURPRAGMA(cl, PRAGMA_6809) ? indtab[pb & 0xf].cycles_6809_indexed : indtab[pb & 0xf].cycles_6309_indexed;
+		return CYC6809(cl) ? indtab[pb & 0xf].cycles_6809_indexed : indtab[pb & 0xf].cycles_6309_indexed;
 }
 
 /* calculate additional ticks from post byte in rlist (PSHS A,B,X...) */
@@ -677,12 +679,12 @@ void lwasm_cycle_update_count(line_t *cl, int opc)
 
 		if (cycletable[i].opc == opc)
 		{
-			cl->cycle_base = CURPRAGMA(cl, PRAGMA_6809) ? cycletable[i].cycles_6809 : cycletable[i].cycles_6309;
+			cl->cycle_base = CYC6809(cl) ? cycletable[i].cycles_6809 : cycletable[i].cycles_6309;
 			cl->cycle_flags = cycletable[i].flags;
 			cl->cycle_adj = 0;
 
 			// long branches are estimated on 6809
-			if (CURPRAGMA(cl, PRAGMA_6809) && (opc >= 0x1022 && opc <= 0x102f))
+			if (CYC6809(cl) && (opc >= 0x1022 && opc <= 0x102f))
 				cl->cycle_flags |= CYCLE_ESTIMATED;
 
 			return;

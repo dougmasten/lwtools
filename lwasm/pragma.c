@@ -80,6 +80,7 @@ static const struct pragma_list set_pragmas[] =
 	{ "nooutput", "output", PRAGMA_NOOUTPUT },
 	{ "noexpandcond", "expandcond", PRAGMA_NOEXPANDCOND },
 	{ "asm09", "noasm09", PRAGMA_ASM09 },
+	{ "6309emu", "no6309emu", PRAGMA_6309EMU },
 	{ 0, 0, 0 }
 };
 
