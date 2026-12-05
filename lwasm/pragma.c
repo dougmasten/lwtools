@@ -40,7 +40,7 @@ struct pragma_stack_entry
 {
 	int magic;	// must always be at the start of any input stack entry
 	int flag;	// the pragma flag bit
-	char str[1];	// magic number - this will be allocated bigger
+	char str[];	// magic number - this will be allocated bigger
 			// string will be what's needed to re-instate a pragma
 };
 
@@ -285,7 +285,7 @@ PARSEFUNC(pseudo_parse_starpragmapush)
 					/* use reset string */
 					t = (char *)set_pragmas[i].resetstr;
 				}
-				pse = lw_alloc(sizeof(struct pragma_stack_entry) + strlen(t));
+				pse = lw_alloc(sizeof(struct pragma_stack_entry) + strlen(t) + 1);
 				pse -> flag = set_pragmas[i].flag;
 				pse -> magic = 0x42424242;
 				strcpy((char *)&(pse -> str), t);
