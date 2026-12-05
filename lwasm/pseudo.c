@@ -310,7 +310,7 @@ static int cstringlen(asmstate_t *as, line_t *ln, char **p, char delim)
 	int blen = 0;
 	int bsize = 0;
 	
-	if (!(as -> pragmas & PRAGMA_CESCAPES))
+	if (!LW_BITVECTOR_ISSET(as -> pragmas, PRAGMA_CESCAPES))
 	{
 		for (; **p && **p != delim; (*p)++)
 		{
@@ -1487,11 +1487,11 @@ again:
 	if (pragma & PRAGMA_CLEARBIT)
 	{
 		pragma &= ~PRAGMA_CLEARBIT;			/* strip off flag bit */
-		compare = l -> pragmas & pragma ? 0 : 1;
+		compare = !LW_BITVECTOR_ISSET(l -> pragmas, pragma);
 	}
 	else
 	{
-		compare = l -> pragmas & pragma;
+		compare = LW_BITVECTOR_ISSET(l -> pragmas, pragma);
 	}
 
 	if (!compare)
