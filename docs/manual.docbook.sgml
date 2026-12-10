@@ -1779,6 +1779,16 @@ instruction sets respectively. For more information, see
 </listitem>
 </varlistentry>
 
+<varlistentry>
+<term>6809emu</term>
+<listitem>
+<para>
+Treat source under this pragma as being in 6809 emulation mode on a 6309
+processor. This primarily affects cycle counts shown when using cycle
+counting. It has no effect unless 6309 mode is enabled.
+</para>
+</listitem>
+</varlistentry>
 
 <varlistentry>
 <term>index0tonone</term>
