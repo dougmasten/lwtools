@@ -39,3 +39,5 @@ zip -r "lwtools-$PKGVER-win64.zip" "lwtools-$PKGVER-win64"
 
 echo "Cleaning up"
 rm -rf "lwtools-$PKGVER"
+rm -rf "lwtools-$PKGVER-win32"
+rm -rf "lwtools-$PKGVER-win64"
