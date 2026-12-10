@@ -20,6 +20,7 @@ this program. If not, see <http://www.gnu.org/licenses/>.
 */
 
 #include <stdarg.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <string.h>
 #include <ctype.h>
@@ -558,8 +559,8 @@ static unsigned int lw_expr_hash(lw_expr_t E)
 	}
 	else if (E -> type == lw_expr_type_special)
 	{
-		h = (h ^ (unsigned int)(((size_t)E -> value2) >> 4)) * 16777619u;
-		h = (h ^ (unsigned int)(((size_t)E -> value2) >> 36)) * 16777619u;
+		h = (h ^ (unsigned int)(((uintptr_t)E -> value2) >> 4)) * 16777619u;
+		h = (h ^ (unsigned int)(((uint64_t)(uintptr_t)E -> value2) >> 36)) * 16777619u;
 	}
 	for (o = E -> operands; o; o = o -> next)
 		h = (h ^ lw_expr_hash(o -> p)) * 16777619u;
