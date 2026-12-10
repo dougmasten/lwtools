@@ -1780,7 +1780,7 @@ instruction sets respectively. For more information, see
 </varlistentry>
 
 <varlistentry>
-<term>6809emu</term>
+<term>6309emu</term>
 <listitem>
 <para>
 Treat source under this pragma as being in 6809 emulation mode on a 6309
