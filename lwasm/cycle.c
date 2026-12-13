@@ -105,7 +105,7 @@ static cycletable_t cycletable[] =
 	{ 0xe4, 4, 4, CYCLE_ADJ },
 	{ 0xf4, 5, 4, 0 },
 
-	{ 0x1c, 3, 2, 0 },					// ANDCC
+	{ 0x1c, 3, 3, 0 },					// ANDCC
 
 	{ 0x1084, 5, 4, 0 },				// ANDD
 	{ 0x1094, 7, 5, 0 },
@@ -427,7 +427,7 @@ static cycletable_t cycletable[] =
 	{ 0xea, 4, 4, CYCLE_ADJ },
 	{ 0xfa, 5, 4, 0 },
 
-	{ 0x1a, 3, 2, 0 },					// ORCC
+	{ 0x1a, 3, 3, 0 },					// ORCC
 
 	{ 0x108a, 5, 4, 0 },				// ORD
 	{ 0x109a, 7, 5, 0 },
@@ -567,9 +567,9 @@ static cycletable_t cycletable[] =
 
 	{ 0x1f, 6, 4, 0 },					// TFR
 
-	{ 0x0b, 6, 6, 0 },				// TIM
-	{ 0x6b, 7, 7, CYCLE_ADJ },
-	{ 0x7b, 7, 7, 0 },
+	{ 0x0b, 4, 4, 0 },				// TIM
+	{ 0x6b, 5, 5, CYCLE_ADJ },
+	{ 0x7b, 5, 5, 0 },
 
 	{ 0x1138, 6, 6, CYCLE_ESTIMATED },	// TFM
 	{ 0x1139, 6, 6, CYCLE_ESTIMATED },	
